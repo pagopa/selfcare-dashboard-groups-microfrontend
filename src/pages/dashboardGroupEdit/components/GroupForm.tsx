@@ -31,7 +31,7 @@ import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils
 import { useFormik } from 'formik';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import ClearCircleIcon from '../../../assets/clear.svg?react';
 import { Party } from '../../../model/Party';
 import { PartyGroupOnCreation, PartyGroupOnEdit } from '../../../model/PartyGroup';
@@ -121,7 +121,7 @@ function GroupForm({
   const addError = useErrorDispatcher();
   const addNotify = useUserNotify();
 
-  const history = useHistory();
+  const history = useNavigate();
 
   const { registerUnloadEvent, unregisterUnloadEvent } = useUnloadEventInterceptor();
   const onExit = useUnloadEventOnExit();
@@ -182,8 +182,7 @@ function GroupForm({
   const goBackInner =
     goBack ??
     (() =>
-      history.push(
-        resolvePathVariables(
+      void history(resolvePathVariables(
           isEdit
             ? DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_DETAIL.path
             : DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path,
@@ -191,8 +190,7 @@ function GroupForm({
             partyId: party.partyId,
             groupId: (initialFormData as PartyGroupOnEdit).id,
           }
-        )
-      ));
+        )));
 
   const validate = (values: Partial<PartyGroupOnCreation>) =>
     Object.fromEntries(
@@ -262,15 +260,13 @@ function GroupForm({
         unregisterUnloadEvent();
         trackSaveEvent();
         notifySuccessfulSave(values);
-        history.push(
-          resolvePathVariables(
+        void history(resolvePathVariables(
             DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_DETAIL.path,
             {
               partyId: party.partyId,
               groupId,
             }
-          )
-        );
+          ));
       })
       .catch((reason) => {
         if (reason.httpStatus === 409) {

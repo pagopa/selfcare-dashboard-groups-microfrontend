@@ -6,7 +6,7 @@ import { handleErrors } from '@pagopa/selfcare-common-frontend/lib/services/erro
 import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useRef, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../../model/Party';
 import { PartyGroup, PartyGroupStatus } from '../../../../model/PartyGroup';
 import { Product } from '../../../../model/Product';
@@ -36,7 +36,7 @@ const GroupsTableProduct = ({
   onFetchStatusUpdate,
   onCompleteDelete,
 }: Props) => {
-  const history = useHistory();
+  const history = useNavigate();
 
   const [groups, setGroups] = useState<PageResource<PartyGroup>>({
     content: [],
@@ -160,15 +160,13 @@ const GroupsTableProduct = ({
         product={product}
         groups={groups.content}
         onRowClick={(partyGroup) =>
-          history.push(
-            resolvePathVariables(
+          history(resolvePathVariables(
               DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_DETAIL.path,
               {
                 groupId: partyGroup.id,
                 partyId: partyGroup.partyId,
               }
-            )
-          )
+            ))
         }
         page={groups.page}
         sort={pageRequest.sort}

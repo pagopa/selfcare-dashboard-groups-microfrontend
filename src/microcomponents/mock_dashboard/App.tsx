@@ -11,8 +11,9 @@ import { setProductPermissions } from '@pagopa/selfcare-common-frontend/lib/redu
 import { isEmpty } from 'lodash';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Route, Switch, useHistory, useParams } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { Route, Routes, useParams } from 'react-router';
+import { Link } from 'react-router';
+import { history } from '../../utils/history';
 import { buildProductsMap, Product } from '../../model/Product';
 import { productRoles2ProductRolesList, ProductsRolesMap } from '../../model/ProductRole';
 import { useAppDispatch } from '../../redux/hooks';
@@ -61,7 +62,6 @@ const App = ({
   // eslint-disable-next-line sonarjs/cognitive-complexity
 }) => {
   const { partyId } = useParams<UrlParams>();
-  const history = useHistory();
   const theme = useTheme();
   const { i18n } = useTranslation();
   const dispatch = useAppDispatch();
@@ -199,7 +199,7 @@ dispatch(setProductPermissions(productPermissions));
             justifyContent="center"
             pb={16}
           >
-            <Switch>
+            <Routes>
               {AppRouting({
                 history,
                 store,
@@ -212,14 +212,17 @@ dispatch(setProductPermissions(productPermissions));
                 decorators,
                 CONFIG,
               })}
-              <Route path="*">
-                <Box>
+              <Route
+                path="*"
+                element={
+                  <Box>
                   DASHBOARD
                   <br />
                   <Box>{availableRoutesBody}</Box>
-                </Box>
-              </Route>
-            </Switch>
+                  </Box>
+                }
+              />
+            </Routes>
           </Grid>
         </Grid>
       </Layout>

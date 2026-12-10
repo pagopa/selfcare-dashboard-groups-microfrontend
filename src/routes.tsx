@@ -1,4 +1,4 @@
-import { Redirect, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { ENV } from './utils/env';
 import AddGroupPage from './pages/dashboardGroupEdit/AddGroupPage';
@@ -26,9 +26,13 @@ const buildRedirectToBasePath = (basePath: string): RoutesObject => ({
     path: `${basePath}/*`,
     component: (): React.FunctionComponentElement<any> => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      const pathVariables: { [key: string]: string } = useParams();
+      const pathVariables = Object.entries(useParams()).reduce<Record<string, string>>(
+        (variables, [key, value]) =>
+          value === undefined ? variables : { ...variables, [key]: value },
+        {}
+      );
       const effectiveBasePath = resolvePathVariables(basePath, pathVariables);
-      return <Redirect to={`${effectiveBasePath || basePath}`} />;
+      return <Navigate to={`${effectiveBasePath || basePath}`} replace />;
     },
   },
 });

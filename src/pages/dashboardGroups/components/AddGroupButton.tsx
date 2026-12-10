@@ -3,7 +3,7 @@ import { useUnloadEventOnExit } from '@pagopa/selfcare-common-frontend/lib/hooks
 import { trackEvent } from '@pagopa/selfcare-common-frontend/lib/services/analyticsService';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../model/Party';
 import { DASHBOARD_GROUPS_ROUTES } from '../../../routes';
 import { EVENTS } from '../../../utils/constants';
@@ -13,7 +13,7 @@ interface AddGroupButtonProps {
 }
 
 export default function AddGroupButton({ party }: AddGroupButtonProps) {
-  const history = useHistory();
+  const history = useNavigate();
   const onExit = useUnloadEventOnExit();
   const { t } = useTranslation();
 
@@ -24,12 +24,10 @@ export default function AddGroupButton({ party }: AddGroupButtonProps) {
       onClick={() =>
         onExit(() => {
           trackEvent(EVENTS.GROUP_CREATE_START, { party_id: party.partyId }, () => {
-            history.push(
-              resolvePathVariables(
+            void history(resolvePathVariables(
                 DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_ADD.path,
                 { partyId: party.partyId }
-              )
-            );
+              ));
           });
         })
       }

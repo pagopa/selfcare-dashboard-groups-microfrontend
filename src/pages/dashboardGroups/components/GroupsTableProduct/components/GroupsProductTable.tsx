@@ -7,7 +7,7 @@ import { Page } from '@pagopa/selfcare-common-frontend/lib/model/Page';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useIsMobile } from '../../../../../hooks/useIsMobile';
 import { Party } from '../../../../../model/Party';
 import { PartyGroup, PartyGroupStatus } from '../../../../../model/PartyGroup';
@@ -118,7 +118,7 @@ export default function GroupsProductTable({
   const sortSplitted = sort && sort !== '' ? sort.split(',') : undefined;
   const { t } = useTranslation();
   const isMobile = useIsMobile('lg');
-  const history = useHistory();
+  const history = useNavigate();
 
   const rowHeight = isMobile ? 250 : 80;
   const headerHeight = isMobile ? 10 : 56;
@@ -183,12 +183,10 @@ export default function GroupsProductTable({
                           '0px 8px 10px -5px rgba(0, 43, 85, 0.1), 0px 16px 24px 2px rgba(0, 43, 85, 0.05), 0px 6px 30px 5px rgba(0, 43, 85, 0.1)',
                       }}
                       onClick={() =>
-                        history.push(
-                          resolvePathVariables(
+                        history(resolvePathVariables(
                             DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_DETAIL.path,
                             { partyId: party.partyId, groupId: group.id }
-                          )
-                        )
+                          ))
                       }
                     >
                       <Grid container spacing={2}>

@@ -9,7 +9,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../model/Party';
 import { Product, ProductsMap } from '../../model/Product';
 import { useAppSelector } from '../../redux/hooks';
@@ -27,7 +27,7 @@ interface Props {
 }
 
 function GroupsPage({ party, activeProducts, productsMap }: Readonly<Props>) {
-  const history = useHistory();
+  const history = useNavigate();
   const { getAllProductsWithPermission, hasPermission } = usePermissions();
   const canSeeGroups = [Actions.ListProductGroups, Actions.ListAllProductGroups].some(
     (action) => getAllProductsWithPermission(action).length > 0
@@ -50,7 +50,7 @@ function GroupsPage({ party, activeProducts, productsMap }: Readonly<Props>) {
 
   useEffect(() => {
     if (!canSeeGroups) {
-      history.push(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId: party.partyId }));
+      void history(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId: party.partyId }));
     }
   }, [party.partyId, canSeeGroups]);
 

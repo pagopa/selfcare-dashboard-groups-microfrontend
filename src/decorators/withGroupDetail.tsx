@@ -4,7 +4,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { uniqueId } from 'lodash';
 import { useEffect, useState } from 'react';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useGroupDetail } from '../hooks/useGroupDetail';
 import { Party } from '../model/Party';
 import { PartyGroupDetail } from '../model/PartyGroup';
@@ -34,13 +34,16 @@ export default function withGroupDetail<T extends withGroupDetailProps>(
     const fetchGroupDetail = useGroupDetail();
     const [partyGroup, setPartyGroup] = useState<PartyGroupDetail | null>();
     const addError = useErrorDispatcher();
-    const history = useHistory();
+    const history = useNavigate();
     const { getAllProductsWithPermission } = usePermissions();
     const canSeeGroups = [Actions.ListProductGroups, Actions.ListAllProductGroups].some(
       (action) => getAllProductsWithPermission(action).length > 0
     );
 
     const doFetch = () => {
+      if (!partyId || !groupId) {
+        throw new Error('Using withGroupDetail under a path without partyId or groupId');
+      }
       fetchGroupDetail(groupId, props.productsMap)
         .then((group) => {
           if (group === null) {
@@ -54,7 +57,7 @@ export default function withGroupDetail<T extends withGroupDetailProps>(
               techDescription: `Selected an invalid group Id ${groupId} and/or institution id ${partyId}`,
               toNotify: false,
               error: new Error('INVALID_PARTY_GROUP_ID_INSTITUTION_ID'),
-              onClose: () => history.push(goBackUrl),
+              onClose: () => history(goBackUrl),
               displayableDescription: 'Impossibile trovare il gruppo selezionato',
             });
           }
@@ -83,8 +86,11 @@ export default function withGroupDetail<T extends withGroupDetailProps>(
     };
 
     useEffect(() => {
+      if (!partyId) {
+        throw new Error('Using withGroupDetail under a path without partyId');
+      }
       if (!canSeeGroups) {
-        history.push(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId }));
+        void history(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId }));
       } else if (partyId && groupId) {
         doFetch();
       } else {

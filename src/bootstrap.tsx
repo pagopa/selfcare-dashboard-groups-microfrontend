@@ -1,4 +1,4 @@
-import { Route } from 'react-router-dom';
+import { Route } from 'react-router';
 import { DASHBOARD_GROUPS_ROUTES } from './routes';
 import RoutingGroups from './remotes/RoutingGroups';
 import { ENV } from './utils/env';
@@ -8,9 +8,11 @@ import { IS_DEVELOP } from './utils/constants';
 if (IS_DEVELOP) {
   // eslint-disable-next-line functional/immutable-data
   (window as any).AppRouting = (props: DashboardMicrofrontendPageProps) => [
-    <Route key="RoutingGroups" path={ENV.ROUTES.GROUPS} exact={false}>
-      <RoutingGroups {...props} />
-    </Route>,
+    <Route
+      key="RoutingGroups"
+      path={`${ENV.ROUTES.GROUPS}/*`}
+      element={<RoutingGroups {...props} />}
+    />,
   ];
   // eslint-disable-next-line functional/immutable-data
   (window as any).appRoutes = DASHBOARD_GROUPS_ROUTES;
