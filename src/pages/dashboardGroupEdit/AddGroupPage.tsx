@@ -2,7 +2,7 @@ import { Grid } from '@mui/material';
 import { TitleBox } from '@pagopa/selfcare-common-frontend/lib';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import ProductNavigationBar from '../../components/ProductNavigationBar';
 import { Party } from '../../model/Party';
 import { PartyGroupOnCreation } from '../../model/PartyGroup';
@@ -19,15 +19,13 @@ type Props = {
 };
 
 function AddGroupPage({ party, activeProducts, productsMap, productsRolesMap }: Readonly<Props>) {
-  const history = useHistory();
+  const history = useNavigate();
   const { t } = useTranslation();
 
   const goBack = () =>
-    history.push(
-      resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path, {
+    history(resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path, {
         partyId: party.partyId,
-      })
-    );
+      }));
 
   const isPnpg = !!activeProducts.find((p) => p.id === 'prod-pn-pg');
 

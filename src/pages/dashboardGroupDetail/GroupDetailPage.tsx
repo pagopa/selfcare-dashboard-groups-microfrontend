@@ -11,7 +11,7 @@ import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import ProductNavigationBar from '../../components/ProductNavigationBar';
 import withGroupDetail, { withGroupDetailProps } from '../../decorators/withGroupDetail';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -29,7 +29,7 @@ type Props = withGroupDetailProps & {
 };
 
 function GroupDetailPage({ partyGroup, party, productsMap, productsRolesMap }: Props) {
-  const history = useHistory();
+  const history = useNavigate();
   const theme = useTheme();
   const { t } = useTranslation();
   const isMobile = useIsMobile('lg');
@@ -50,15 +50,13 @@ function GroupDetailPage({ partyGroup, party, productsMap, productsRolesMap }: P
     setPartyGroupState(partyGroup);
   }, [partyGroup]);
 
-  const goBack = () => history.goBack();
+  const goBack = () => history(-1);
 
   const goEdit = () =>
-    history.push(
-      resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_EDIT.path, {
+    history(resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_EDIT.path, {
         partyId: partyGroup.partyId,
         groupId: partyGroup.id,
-      })
-    );
+      }));
 
   const nextGroupStatus: PartyGroupStatus | undefined =
     partyGroupState.status === 'ACTIVE'
@@ -81,11 +79,9 @@ function GroupDetailPage({ partyGroup, party, productsMap, productsRolesMap }: P
     {
       description: t('groupDetailPage.path.groupDescription'),
       onClick: () =>
-        history.push(
-          resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path, {
+        history(resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path, {
             partyId: party.partyId,
-          })
-        ),
+          })),
     },
     {
       description: `${partyGroup.name}`,
@@ -102,15 +98,13 @@ function GroupDetailPage({ partyGroup, party, productsMap, productsRolesMap }: P
   };
 
   const goEditCustom = () => {
-    history.push(
-      resolvePathVariables(
+    void history(resolvePathVariables(
         DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_EDIT.path + '#users',
         {
           partyId: partyGroup.partyId,
           groupId: partyGroup.id,
         }
-      )
-    );
+      ));
   };
 
   return (

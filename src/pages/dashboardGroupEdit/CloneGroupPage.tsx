@@ -3,7 +3,7 @@ import { TitleBox, usePermissions } from '@pagopa/selfcare-common-frontend/lib';
 import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { matchPath, useHistory } from 'react-router-dom';
+import { matchPath, useNavigate } from 'react-router';
 import ProductNavigationBar from '../../components/ProductNavigationBar';
 import withGroupDetail, { withGroupDetailProps } from '../../decorators/withGroupDetail';
 import { PartyGroupOnEdit } from '../../model/PartyGroup';
@@ -24,28 +24,24 @@ function CloneGroupPage({
   partyGroup,
   productsRolesMap,
 }: Props) {
-  const history = useHistory();
+  const history = useNavigate();
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
 
   const goBack = () =>
-    history.push(
-      resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_DETAIL.path, {
+    history(resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_DETAIL.path, {
         partyId: party.partyId,
         groupId: partyGroup.id,
-      })
-    );
+      }));
 
   const paths = [
     {
       description: t('dashboardGroupEdit.cloneGroupPage.groupPathDescription'),
       onClick: () =>
-        history.push(
-          resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path, {
+        history(resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path, {
             partyId: party.partyId,
             groupId: partyGroup.id,
-          })
-        ),
+          })),
     },
     {
       description: partyGroup.name,
@@ -56,10 +52,10 @@ function CloneGroupPage({
     },
   ];
 
-  const isGroupEditPath = matchPath(location.pathname, {
-    path: DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path,
-    exact: true,
-  });
+  const isGroupEditPath = matchPath(
+    { path: DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.MAIN.path, end: true },
+    location.pathname
+  );
 
   return (
     <Grid

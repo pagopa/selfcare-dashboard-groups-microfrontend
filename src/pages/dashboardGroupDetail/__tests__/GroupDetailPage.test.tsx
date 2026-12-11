@@ -1,6 +1,6 @@
 import { usePermissions } from '@pagopa/selfcare-common-frontend/lib';
 import useErrorDispatcher from '@pagopa/selfcare-common-frontend/lib/hooks/useErrorDispatcher';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useGroupDetail } from '../../../hooks/useGroupDetail';
 import { mockedParties } from '../../../microcomponents/mock_dashboard/data/party';
 import {
@@ -13,12 +13,12 @@ import { renderWithProviders } from '../../../utils/test-utils';
 import GroupDetailPage from '../GroupDetailPage';
 import { Mock } from 'vitest';
 
-vi.mock('react-router-dom', async (importOriginal) => {
+vi.mock('react-router', async (importOriginal) => {
   const actual = (await importOriginal()) as any;
   return {
     ...actual,
     useParams: vi.fn(),
-    useHistory: vi.fn(),
+    useNavigate: vi.fn(),
   };
 });
 
@@ -39,7 +39,7 @@ beforeEach(() => {
   (usePermissions as Mock).mockReturnValue({
     getAllProductsWithPermission: vi.fn(() => ['manageProductGroups']),
   });
-  (useHistory as Mock).mockReturnValue({ push: vi.fn() });
+  (useNavigate as Mock).mockReturnValue(vi.fn());
 });
 
 test('render GroupDetailPage', () => {

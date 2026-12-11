@@ -12,7 +12,7 @@ import useUserNotify from '@pagopa/selfcare-common-frontend/lib/hooks/useUserNot
 import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useIsMobile } from '../../../hooks/useIsMobile';
 import { Party } from '../../../model/Party';
 import { PartyGroupDetail, PartyGroupStatus } from '../../../model/PartyGroup';
@@ -47,7 +47,7 @@ export default function GroupActions({
   const setLoading = useLoading(LOADING_TASK_UPDATE_PARTY_USER_STATUS);
   const addError = useErrorDispatcher();
   const addNotify = useUserNotify();
-  const history = useHistory();
+  const history = useNavigate();
   const { t } = useTranslation();
   const isMobile = useIsMobile('md');
   const { hasPermission } = usePermissions();
@@ -99,11 +99,9 @@ export default function GroupActions({
     setLoading(true);
     deletePartyGroup(party, product, partyGroup)
       .then((_) => {
-        history.push(
-          resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.path, {
+        void history(resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.path, {
             partyId: partyGroup.partyId,
-          })
-        );
+          }));
         addNotify({
           component: 'Toast',
           id: 'DELETE_PARTY_USER',
@@ -259,12 +257,10 @@ export default function GroupActions({
   };
 
   const onDuplicate = () =>
-    history.push(
-      resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_CLONE.path, {
+    history(resolvePathVariables(DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_CLONE.path, {
         partyId: partyGroup.partyId,
         groupId: partyGroup.id,
-      })
-    );
+      }));
 
   return (
     <Stack

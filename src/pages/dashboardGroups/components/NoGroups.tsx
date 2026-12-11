@@ -3,7 +3,7 @@ import { useUnloadEventOnExit } from '@pagopa/selfcare-common-frontend/lib/hooks
 import { trackEvent } from '@pagopa/selfcare-common-frontend/lib/services/analyticsService';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { Trans } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../model/Party';
 import { DASHBOARD_GROUPS_ROUTES } from '../../../routes';
 import { EVENTS } from '../../../utils/constants';
@@ -15,7 +15,7 @@ type Props = {
 };
 
 export default function NoGroups({ party, isPnpg, hasManagePermissions }: Readonly<Props>) {
-  const history = useHistory();
+  const history = useNavigate();
   const onExit = useUnloadEventOnExit();
 
   const addGroupRedirect = () => {
@@ -25,14 +25,12 @@ export default function NoGroups({ party, isPnpg, hasManagePermissions }: Readon
         party_id: party.partyId,
       },
       () => {
-        history.push(
-          resolvePathVariables(
+        void history(resolvePathVariables(
             DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_ADD.path,
             {
               partyId: party.partyId,
             }
-          )
-        );
+          ));
       }
     );
   };

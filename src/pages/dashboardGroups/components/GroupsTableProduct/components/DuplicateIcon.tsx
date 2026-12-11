@@ -1,7 +1,7 @@
 import { IconButton, Box, Tooltip } from '@mui/material';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { GridRenderCellParams } from '@mui/x-data-grid';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { TFunction } from 'i18next';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { DASHBOARD_GROUPS_ROUTES } from '../../../../../routes';
@@ -14,7 +14,7 @@ type Props = {
   t: TFunction<'translation', undefined>;
 };
 export default function DuplicateIcon({ party, p, t }: Props) {
-  const history = useHistory();
+  const history = useNavigate();
   return (
     <Box textAlign="right">
       <Tooltip
@@ -28,15 +28,13 @@ export default function DuplicateIcon({ party, p, t }: Props) {
             pr: 0,
           }}
           onClick={() =>
-            history.push(
-              resolvePathVariables(
+            history(resolvePathVariables(
                 DASHBOARD_GROUPS_ROUTES.PARTY_GROUPS.subRoutes.PARTY_GROUP_CLONE.path,
                 {
                   partyId: party.partyId,
                   groupId: (p.row as PartyGroup).id,
                 }
-              )
-            )
+              ))
           }
         >
           <ArrowForwardIosIcon fontSize="small" sx={{ padding: '3px' }} />

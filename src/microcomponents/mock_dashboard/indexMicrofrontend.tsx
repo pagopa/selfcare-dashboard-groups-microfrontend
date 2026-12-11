@@ -6,11 +6,13 @@ import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { BrowserRouter, Redirect, Route, Switch } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router';
 import '../../locale';
 import { store } from '../../redux/store';
 import { MOCK_USER } from '../../utils/constants';
 import { ENV } from '../../utils/env';
+import HistoryRouter from '../../utils/HistoryRouter';
+import { history } from '../../utils/history';
 import App from './App';
 import './index.css';
 
@@ -29,23 +31,28 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <BrowserRouter>
+      <HistoryRouter history={history} store={store}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          <Switch>
-            <Route path={ENV.ROUTES.OVERVIEW} exact={false}>
-              <App AppRouting={(window as any).AppRouting} store={store} />
-            </Route>
-            <Route path="*">
-              <Redirect
-                to={resolvePathVariables(ENV.ROUTES.OVERVIEW, {
-                  partyId: 'onboarded',
-                })}
-              />
-            </Route>
-          </Switch>
+          <Routes>
+            <Route
+              path={`${ENV.ROUTES.OVERVIEW}/*`}
+              element={<App AppRouting={(window as any).AppRouting} store={store} />}
+            />
+            <Route
+              path="*"
+              element={
+                <Navigate
+                  to={resolvePathVariables(ENV.ROUTES.OVERVIEW, {
+                    partyId: 'onboarded',
+                  })}
+                  replace
+                />
+              }
+            />
+          </Routes>
         </ThemeProvider>
-      </BrowserRouter>
+      </HistoryRouter>
     </Provider>
   </React.StrictMode>
 );
